@@ -38,7 +38,7 @@ export function DirectionsMapSection({ className }: DirectionsMapSectionProps) {
       id="directions"
       className={`
         relative min-h-[90vh] px-4 sm:px-6 lg:px-8 pt-20 pb-24
-        bg-warm-ivory text-royal-burgundy
+        bg-[#240610]/10 text-warm-ivory
         ${className || ''}
       `}
     >
@@ -48,10 +48,10 @@ export function DirectionsMapSection({ className }: DirectionsMapSectionProps) {
       <div className="max-w-4xl mx-auto">
         <ScrollReveal direction="up" delay={100} threshold={0.12}>
           <div className="text-center mb-14">
-            <h2 className="font-[Cormorant Garamond] text-3xl md:text-4xl text-royal-burgundy font-semibold italic mb-3">
+            <h2 className="font-[Cormorant Garamond] text-3xl md:text-4xl text-warm-ivory font-semibold italic mb-3">
               Directions
             </h2>
-            <p className="text-royal-burgundy/70 font-[Plus Jakarta Sans] text-sm tracking-wide uppercase">
+            <p className="text-warm-ivory/80 font-[Plus Jakarta Sans] text-sm tracking-wide uppercase">
               Find us at Ecosuite Business Tower
             </p>
           </div>
@@ -83,31 +83,34 @@ export function DirectionsMapSection({ className }: DirectionsMapSectionProps) {
             Open in Google Maps
           </a>
 
-          {/* Landmarks & drive times */}
+          {/* Landmarks & drive times — each row reveals individually. */}
           <div className="mt-16 mb-10">
-            <h3 className="font-[Cormorant Garamond] text-2xl md:text-3xl text-royal-burgundy font-semibold italic mb-6">
+            <h3 className="font-[Cormorant Garamond] text-2xl md:text-3xl text-warm-ivory font-semibold italic mb-6">
               Landmarks &amp; drive times
             </h3>
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-4" role="list" aria-label="Landmarks and distances">
-              {venueData.landmarks.map((landmark, i) => (
-                <li
-                  key={i}
-                  className="glass-ivory-card rounded-xl p-4 flex items-center gap-3"
-                >
-                  <div className="w-9 h-9 rounded-full bg-white border border-champagne-gold/30 flex items-center justify-center text-champagne-gold shrink-0">
-                    <Landmark className="w-4 h-4" aria-hidden="true" />
+            <ScrollReveal direction="up" delay={110} threshold={0.12}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4" role="list" aria-label="Landmarks and distances">
+                {venueData.landmarks.map((landmark, i) => (
+                  <div
+                    key={i}
+                    role="listitem"
+                    className="glass-ivory-card rounded-xl p-4 flex items-center gap-3"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-white border border-champagne-gold/30 flex items-center justify-center text-champagne-gold shrink-0">
+                      <Landmark className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <p className="font-[Plus Jakarta Sans] font-medium text-royal-burgundy/90 text-sm">
+                        {landmark.name}
+                      </p>
+                      <p className="text-royal-burgundy/60 font-[Plus Jakarta Sans] text-xs">
+                        {landmark.distance}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-[Plus Jakarta Sans] font-medium text-royal-burgundy/90 text-sm">
-                      {landmark.name}
-                    </p>
-                    <p className="text-royal-burgundy/60 font-[Plus Jakarta Sans] text-xs">
-                      {landmark.distance}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                ))}
+              </div>
+            </ScrollReveal>
           </div>
 
           {/* Close to towns */}

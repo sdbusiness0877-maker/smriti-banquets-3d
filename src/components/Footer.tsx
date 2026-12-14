@@ -43,12 +43,12 @@ export function Footer({ className }: FooterProps) {
       <footer
         id="footer"
         className={`
-          relative border-t border-white/10 bg-royal-burgundy text-warm-ivory
+          relative border-t border-white/10 bg-[#240610]/14 text-warm-ivory
           ${className || ''}
         `}
       >
-        <ScrollReveal direction="up" delay={100} threshold={0.12}>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+          <ScrollReveal direction="up" delay={130} threshold={0.12}>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
               {/* Brand column */}
               <div className="md:col-span-4 lg:col-span-5">
@@ -161,7 +161,10 @@ export function Footer({ className }: FooterProps) {
                 </ul>
               </div>
             </div>
+          </ScrollReveal>
 
+          {/* Copyright — separate staggered reveal. */}
+          <ScrollReveal direction="up" delay={260} threshold={0.12}>
             <div className="border-t border-white/10 pt-10 flex flex-col md:flex-row justify-between items-center gap-4">
               <p className="text-[10px] md:text-xs text-warm-ivory/40 font-[Plus Jakarta Sans] leading-relaxed">
                 Smriti Banquets · 7th Floor, Ecosuite Business Tower, Plot II
@@ -177,8 +180,8 @@ export function Footer({ className }: FooterProps) {
                 is stored or processed on this static demo.
               </p>
             </div>
-          </div>
-        </ScrollReveal>
+          </ScrollReveal>
+        </div>
       </footer>
 
       {/* Fixed mobile bottom action bar (md:hidden) */}

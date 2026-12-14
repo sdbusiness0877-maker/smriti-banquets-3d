@@ -83,13 +83,13 @@ export function SpacesShowcase({ className }: SpacesShowcaseProps) {
       id="spaces"
       className={`
         relative min-h-[90vh] px-4 sm:px-6 lg:px-8 pt-32 pb-20
-        bg-royal-burgundy text-warm-ivory
+        bg-[#240610]/14 text-warm-ivory
         ${className || ''}
       `}
     >
-      <ScrollReveal direction="up" delay={100} threshold={0.12}>
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-16">
+          <ScrollReveal direction="up" delay={100} threshold={0.12}>
             <SmritiLogo variant="dark" size="lg" className="mx-auto mb-6" />
             <h2 className="font-[Cormorant Garamond] text-3xl md:text-4xl text-warm-ivory font-semibold italic mb-3">
               Spaces &amp; capacity
@@ -97,8 +97,11 @@ export function SpacesShowcase({ className }: SpacesShowcaseProps) {
             <p className="text-warm-ivory/80 font-[Plus Jakarta Sans] max-w-xl mx-auto leading-relaxed">
               {venueData.description}
             </p>
-          </div>
+          </ScrollReveal>
+        </div>
 
+        {/* Each space card reveals individually with a staggered delay. */}
+        <ScrollReveal direction="up" delay={120} threshold={0.12}>
           <div
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
             role="list"
@@ -133,8 +136,8 @@ export function SpacesShowcase({ className }: SpacesShowcaseProps) {
               </article>
             ))}
           </div>
-        </div>
-      </ScrollReveal>
+        </ScrollReveal>
+      </div>
     </section>
   );
 }

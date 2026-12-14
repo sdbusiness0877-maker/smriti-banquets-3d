@@ -8,8 +8,13 @@
  * ONLY verified facts from venueData.ts — zero invented captions.
  *
  * - Glassy filter pills
- * - 3D tilt cards with luminous specular sheen on hover
- * - Staggered ScrollReveal per photo card
+ * - Scroll-driven 3D card choreography (perspective rotateX/rotateY/translate3d/scale)
+ *   computed from each card's normalized viewport offset (-1..1) on scroll + RAF,
+ *   GPU-composited, working on mobile touch scroll AND desktop.
+ * - Moving specular gold highlight sheen that travels across each card as it scrolls.
+ * - Gracefully disabled under prefers-reduced-motion.
+ * - Staggered ScrollReveal per photo card.
+ * - Click-to-open Lightbox & category filters kept working cleanly.
  */
 
 import {
@@ -67,6 +72,17 @@ export function SpatialGallery3D({ className }: SpatialGallery3DProps) {
 
   const containerRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
+  // One ref per rendered photo card so the scroll hook can measure each one.
+  const cardRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
+  const rafRef = useRef<number>(0);
+
+  const registerCard = useCallback(
+    (index: number, el: HTMLButtonElement | null) => {
+      if (el) cardRefs.current.set(index, el);
+      else cardRefs.current.delete(index);
+    },
+    []
+  );
 
   const openLightbox = useCallback((index: number) => {
     previousFocus.current = document.activeElement as HTMLElement | null;
@@ -102,28 +118,89 @@ export function SpatialGallery3D({ className }: SpatialGallery3DProps) {
     return () => document.removeEventListener('keydown', onKey);
   }, [lightboxOpen, closeLightbox, goTo]);
 
-  const handlePointerMove = useCallback(
-    (e: React.PointerEvent<HTMLButtonElement>) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2; // -1..1
-      const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2; // -1..1
-      const rotateX = -y * 6;
-      const rotateY = x * 6;
-      e.currentTarget.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-    },
-    []
-  );
+  /* ------------------------------------------------------------------ */
+  /* Scroll-driven 3D card choreography                                 */
+  /* ------------------------------------------------------------------ */
 
-  const handlePointerLeave = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
-    e.currentTarget.style.transform = '';
+  const updateCardTransforms = useCallback(() => {
+    const prefersReducedMotion =
+      typeof matchMedia !== 'undefined' &&
+      matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      cardRefs.current.forEach((el) => {
+        el.style.transform = '';
+        const sheen = el.querySelector<HTMLElement>('.scroll-sheen');
+        if (sheen) sheen.style.opacity = '0';
+      });
+      return;
+    }
+    const viewportH = window.innerHeight;
+    const viewportCenter = viewportH / 2;
+    let index = 0;
+    cardRefs.current.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      // Skip cards not in the DOM / not rendered.
+      if (rect.width === 0 && rect.height === 0) return;
+      const cardCenter = rect.top + rect.height / 2;
+      // Normalized offset: -1 = card just entering bottom, 0 = centered, 1 = exiting top.
+      let offset = (viewportCenter - cardCenter) / (viewportH / 2 + rect.height / 2);
+      offset = Math.min(Math.max(offset, -1), 1);
+
+      const dir = index % 2 === 0 ? 1 : -1;
+      index += 1;
+      const rotateX = offset * 14;
+      const rotateY = dir * offset * 10;
+      const translateY = offset * -30;
+      const scale = 1 - Math.abs(offset) * 0.08;
+
+      el.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+
+      // Moving specular gold highlight sheen that travels across the photo as you scroll.
+      const sheen = el.querySelector<HTMLElement>('.scroll-sheen');
+      if (sheen) {
+        const sheenShift = offset * 70;
+        sheen.style.transform = `translate3d(${sheenShift.toFixed(1)}%, 0, 0) rotate(12deg)`;
+        sheen.style.opacity = `${(0.18 + (1 - Math.abs(offset)) * 0.35).toFixed(2)}`;
+      }
+    });
   }, []);
+
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof matchMedia !== 'undefined' &&
+      matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    let ticking = false;
+    const scheduleUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      rafRef.current = requestAnimationFrame(() => {
+        updateCardTransforms();
+        ticking = false;
+      });
+    };
+
+    updateCardTransforms();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      cardRefs.current.forEach((el) => {
+        el.style.transform = '';
+      });
+    };
+  }, [updateCardTransforms, activeCategory]);
 
   return (
     <section
       id="gallery-3d"
       className={`
         relative min-h-[90vh] px-4 sm:px-6 lg:px-8 pt-20 pb-24
-        bg-warm-ivory text-royal-burgundy
+        bg-[#240610]/8 text-warm-ivory
         ${className || ''}
       `}
     >
@@ -131,10 +208,10 @@ export function SpatialGallery3D({ className }: SpatialGallery3DProps) {
         <ScrollReveal direction="up" delay={100} threshold={0.12}>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
             <div>
-              <h2 className="font-[Cormorant Garamond] text-3xl md:text-4xl text-royal-burgundy font-semibold italic mb-2">
+              <h2 className="font-[Cormorant Garamond] text-3xl md:text-4xl text-warm-ivory font-semibold italic mb-2">
                 Photo gallery
               </h2>
-              <p className="text-royal-burgundy/70 font-[Plus Jakarta Sans] text-sm">
+              <p className="text-warm-ivory/80 font-[Plus Jakarta Sans] text-sm">
                 All {PHOTO_CATEGORIES.length} real venue spaces — tap any card
                 to inspect in the lightbox.
               </p>
@@ -148,8 +225,8 @@ export function SpatialGallery3D({ className }: SpatialGallery3DProps) {
                   onClick={() => setActiveCategory(cat)}
                   className={`px-4 py-2 rounded-full text-sm font-[Plus Jakarta Sans] font-medium transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-champagne-gold focus-visible:ring-offset-2 ${
                     activeCategory === cat
-                      ? 'glass-gold-card bg-champagne-gold/90 text-royal-burgundy'
-                      : 'bg-white/60 border border-champagne-gold/30 text-royal-burgundy/70 hover:bg-champagne-gold/80 hover:text-royal-burgundy focus-visible:ring-offset-royal-burgundy'
+                      ? 'bg-champagne-gold text-royal-burgundy shadow-md font-semibold'
+                      : 'glass-royal text-warm-ivory/90 hover:text-champagne-gold focus-visible:ring-offset-royal-burgundy'
                   }`}
                 >
                   {cat}
@@ -159,7 +236,7 @@ export function SpatialGallery3D({ className }: SpatialGallery3DProps) {
           </div>
         </ScrollReveal>
 
-        <ScrollReveal direction="up" delay={140} threshold={0.12}>
+        <ScrollReveal direction="up" delay={160} threshold={0.12}>
           <div
             ref={containerRef}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
@@ -168,15 +245,14 @@ export function SpatialGallery3D({ className }: SpatialGallery3DProps) {
           >
             {filtered.map((photo, i) => (
               <button
-                key={i}
+                key={photo.src}
+                ref={(el) => registerCard(i, el)}
                 onClick={() => openLightbox(PHOTO_CATEGORIES.indexOf(photo))}
-                onPointerMove={handlePointerMove}
-                onPointerLeave={handlePointerLeave}
-                className="relative group rounded-2xl overflow-hidden border border-champagne-gold/30 bg-white/70 shadow-lg hover:shadow-xl transition-all duration-300 focus-visible:ring-3 focus-visible:ring-champagne-gold focus-visible:ring-offset-2 focus-visible:ring-offset-warm-ivory aspect-[4/3]"
+                className="relative group rounded-2xl overflow-hidden border border-champagne-gold/40 bg-[#240610]/40 backdrop-blur-sm shadow-xl hover:shadow-2xl transition-shadow duration-300 will-change-transform focus-visible:ring-3 focus-visible:ring-champagne-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#240610]/40 aspect-[4/3]"
                 aria-label={`Open ${photo.alt} in lightbox`}
                 type="button"
               >
-                <ImageIcon className="absolute inset-0 w-full h-full text-champagne-gold/40 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" aria-hidden="true" />
+                <ImageIcon className="absolute inset-0 w-full h-full text-champagne-gold/35 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" aria-hidden="true" />
                 <img
                   src={photo.src}
                   alt={photo.alt}
@@ -184,9 +260,9 @@ export function SpatialGallery3D({ className }: SpatialGallery3DProps) {
                   loading="lazy"
                   aria-hidden="true"
                 />
-                {/* Luminous specular sheen overlay on hover. */}
-                <div className="absolute inset-0 bg-gradient-to-t from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="absolute inset-0 bg-royal-burgundy/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center">
+                {/* Moving specular gold highlight sheen driven by scroll offset. */}
+                <div className="scroll-sheen absolute inset-y-0 -inset-x-1/2 z-10 bg-gradient-to-r from-transparent via-champagne-gold/35 to-transparent opacity-0 pointer-events-none mix-blend-soft-light" />
+                <div className="absolute inset-0 bg-royal-burgundy/55 opacity-0 group-hover:opacity-90 transition-opacity flex flex-col items-center justify-center">
                   <span className="text-warm-ivory font-[Plus Jakarta Sans] font-semibold text-sm mb-1 tracking-wide uppercase">
                     {photo.category}
                   </span>

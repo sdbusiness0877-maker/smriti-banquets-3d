@@ -58,13 +58,13 @@ export function AvailabilityInquiry({ className }: AvailabilityInquiryProps) {
       id="availability"
       className={`
         relative min-h-[90vh] px-4 sm:px-6 lg:px-8 pt-20 pb-24
-        bg-warm-ivory text-royal-burgundy
+        bg-[#240610]/10 text-warm-ivory
         ${className || ''}
       `}
     >
       <ScrollReveal direction="up" delay={120} threshold={0.12}>
         <div className="max-w-2xl mx-auto">
-          <div className="rounded-2xl border border-champagne-gold/30 bg-[#240610]/85 backdrop-blur-md p-6 md:p-10 shadow-lg text-warm-ivory relative overflow-hidden">
+          <div className="glass-royal rounded-2xl p-6 md:p-10 shadow-lg text-warm-ivory relative overflow-hidden">
             {/* Subtle ambient gold glow highlight at top edge. */}
             <div className="absolute top-0 left-0 right-0 h-1 bg-champagne-gold/40" />
 

@@ -69,8 +69,8 @@ export function App() {
   const onScrollProgress = useCallback(() => {
     const lenis = lenisRef.current;
     const scene = sceneRef.current;
-    if (!lenis || !scene) return;
-    const p = lenis.progress;
+    if (!scene) return;
+    const p = lenis ? lenis.progress : window.pageYOffset / Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
     setScrollProgressState(p);
     scene.setScrollProgress(p);
   }, []);
@@ -136,12 +136,17 @@ export function App() {
 
     window.addEventListener('pointermove', onPointer, { passive: true });
     window.addEventListener('resize', onResize);
+    // Native scroll fallback — keeps the 3D camera + HUD 1:1 with mobile touch
+    // scroll and anchor links even when Lenis is disabled (reduced motion).
+    window.addEventListener('scroll', onScrollProgress, { passive: true });
     onResize();
+    onScrollProgress();
 
     return () => {
       cancelAnimationFrame(rafRef.current);
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', onScrollProgress);
       if (lenis) {
         lenis.destroy();
       }
@@ -181,6 +186,29 @@ export function App() {
       <main className="relative z-10">
         <Hero3DOverlay />
         <SpacesShowcase />
+
+        {/* 3D Promenade View — open translucent scroll-choreography window.
+             Compact floating glassy caption badge; the fixed 3D camera glides
+             past the 8 framed champagne-gold venue photos in full view. */}
+        <section
+          id="promenade-view"
+          className="relative min-h-[55vh] px-4 sm:px-6 lg:px-8 pt-12 pb-24 bg-[#240610]/10 backdrop-blur-sm border-t border-white/5"
+        >
+          <div className="max-w-6xl mx-auto">
+            <div className="flex items-end justify-between gap-4 mb-8">
+              <div className="glass-royal rounded-xl px-4 py-2.5 flex items-center gap-2 min-h-[44px]">
+                <span className="w-2 h-2 rounded-full bg-champagne-gold animate-pulse" aria-hidden="true" />
+                <span className="font-[Plus Jakarta Sans] text-champagne-gold font-semibold text-sm tracking-wide uppercase">
+                  3D Promenade View
+                </span>
+              </div>
+              <p className="hidden md:block text-warm-ivory/50 font-[Plus Jakarta Sans] text-sm italic">
+                Scroll through the glowing frames — the camera glides past each photo
+              </p>
+            </div>
+          </div>
+        </section>
+
         <SpatialGallery3D />
         <DirectionsMapSection />
         <FaqAccordion />

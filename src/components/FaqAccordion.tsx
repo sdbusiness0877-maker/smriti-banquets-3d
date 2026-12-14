@@ -35,7 +35,7 @@ export function FaqAccordion({ className }: FaqAccordionProps) {
       id="faq"
       className={`
         relative min-h-[90vh] px-4 sm:px-6 lg:px-8 pt-20 pb-24
-        bg-royal-burgundy text-warm-ivory
+        bg-[#240610]/25 text-warm-ivory
         ${className || ''}
       `}
     >
@@ -68,7 +68,7 @@ export function FaqAccordion({ className }: FaqAccordionProps) {
                 threshold={0.12}
               >
                 <div
-                  className="rounded-xl border border-white/10 bg-[#240610]/30 backdrop-blur-sm focus-within:ring-2 focus-within:ring-champagne-gold focus-within:ring-offset-2 focus-within:ring-offset-royal-burgundy"
+                  className="glass-royal rounded-xl focus-within:ring-2 focus-within:ring-champagne-gold focus-within:ring-offset-2 focus-within:ring-offset-royal-burgundy"
                 >
                   <button
                     id={buttonId}
