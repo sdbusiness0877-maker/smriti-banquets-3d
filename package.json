@@ -1,0 +1,29 @@
+{
+  "name": "smriti-banquets-3d",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Smriti Banquets — 7th Floor Banquet Hall & Rooftop Lawn | New Town, Kolkata (Concept Demo Preview)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.176.0",
+    "lenis": "^1.1.14",
+    "lucide-react": "^0.483.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.176.0",
+    "@vitejs/plugin-react": "^4.5.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "~5.7.0",
+    "vite": "^6.0.0"
+  }
+}
