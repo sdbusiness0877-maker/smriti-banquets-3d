@@ -6,6 +6,10 @@
  * modal (Next / Prev / Escape).
  *
  * ONLY verified facts from venueData.ts — zero invented captions.
+ *
+ * - Glassy filter pills
+ * - 3D tilt cards with luminous specular sheen on hover
+ * - Staggered ScrollReveal per photo card
  */
 
 import {
@@ -21,6 +25,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { venueData, type VenuePhoto } from '../data/venueData';
+import { ScrollReveal } from './ScrollReveal';
 
 type Category = 'All' | 'Banquet Hall' | 'Rooftop Lawn' | 'Stages & Events';
 
@@ -30,38 +35,14 @@ interface CategorizedPhoto extends VenuePhoto {
 
 // Map each of the 8 photos to a category, using ONLY the verified alt text.
 const PHOTO_CATEGORIES: CategorizedPhoto[] = [
-  {
-    ...venueData.photos[0],
-    category: 'Banquet Hall',
-  },
-  {
-    ...venueData.photos[1],
-    category: 'Banquet Hall',
-  },
-  {
-    ...venueData.photos[2],
-    category: 'Stages & Events',
-  },
-  {
-    ...venueData.photos[3],
-    category: 'Stages & Events',
-  },
-  {
-    ...venueData.photos[4],
-    category: 'Banquet Hall',
-  },
-  {
-    ...venueData.photos[5],
-    category: 'Rooftop Lawn',
-  },
-  {
-    ...venueData.photos[6],
-    category: 'Rooftop Lawn',
-  },
-  {
-    ...venueData.photos[7],
-    category: 'Stages & Events',
-  },
+  { ...venueData.photos[0], category: 'Banquet Hall' },
+  { ...venueData.photos[1], category: 'Banquet Hall' },
+  { ...venueData.photos[2], category: 'Stages & Events' },
+  { ...venueData.photos[3], category: 'Stages & Events' },
+  { ...venueData.photos[4], category: 'Banquet Hall' },
+  { ...venueData.photos[5], category: 'Rooftop Lawn' },
+  { ...venueData.photos[6], category: 'Rooftop Lawn' },
+  { ...venueData.photos[7], category: 'Stages & Events' },
 ];
 
 const CATEGORIES: Category[] = [
@@ -147,70 +128,76 @@ export function SpatialGallery3D({ className }: SpatialGallery3DProps) {
       `}
     >
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-          <div>
-            <h2 className="font-[Cormorant Garamond] text-3xl md:text-4xl text-royal-burgundy font-semibold italic mb-2">
-              Photo gallery
-            </h2>
-            <p className="text-royal-burgundy/70 font-[Plus Jakarta Sans] text-sm">
-              All {PHOTO_CATEGORIES.length} real venue spaces — tap any card
-              to inspect in the lightbox.
-            </p>
+        <ScrollReveal direction="up" delay={100} threshold={0.12}>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+            <div>
+              <h2 className="font-[Cormorant Garamond] text-3xl md:text-4xl text-royal-burgundy font-semibold italic mb-2">
+                Photo gallery
+              </h2>
+              <p className="text-royal-burgundy/70 font-[Plus Jakarta Sans] text-sm">
+                All {PHOTO_CATEGORIES.length} real venue spaces — tap any card
+                to inspect in the lightbox.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Photo categories">
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  role="tab"
+                  aria-selected={activeCategory === cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-4 py-2 rounded-full text-sm font-[Plus Jakarta Sans] font-medium transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-champagne-gold focus-visible:ring-offset-2 ${
+                    activeCategory === cat
+                      ? 'glass-gold-card bg-champagne-gold/90 text-royal-burgundy'
+                      : 'bg-white/60 border border-champagne-gold/30 text-royal-burgundy/70 hover:bg-champagne-gold/80 hover:text-royal-burgundy focus-visible:ring-offset-royal-burgundy'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Photo categories">
-            {CATEGORIES.map((cat) => (
+        </ScrollReveal>
+
+        <ScrollReveal direction="up" delay={140} threshold={0.12}>
+          <div
+            ref={containerRef}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+            role="list"
+            aria-label="Venue photos"
+          >
+            {filtered.map((photo, i) => (
               <button
-                key={cat}
-                role="tab"
-                aria-selected={activeCategory === cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-2 rounded-full text-sm font-[Plus Jakarta Sans] font-medium transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-champagne-gold focus-visible:ring-offset-2 ${
-                  activeCategory === cat
-                    ? 'bg-champagne-gold text-royal-burgundy'
-                    : 'bg-white border border-champagne-gold/30 text-royal-burgundy/70 hover:bg-royal-burgundy/10 hover:text-champagne-gold focus-visible:ring-offset-royal-burgundy'
-                }`}
+                key={i}
+                onClick={() => openLightbox(PHOTO_CATEGORIES.indexOf(photo))}
+                onPointerMove={handlePointerMove}
+                onPointerLeave={handlePointerLeave}
+                className="relative group rounded-2xl overflow-hidden border border-champagne-gold/30 bg-white/70 shadow-lg hover:shadow-xl transition-all duration-300 focus-visible:ring-3 focus-visible:ring-champagne-gold focus-visible:ring-offset-2 focus-visible:ring-offset-warm-ivory aspect-[4/3]"
+                aria-label={`Open ${photo.alt} in lightbox`}
+                type="button"
               >
-                {cat}
+                <ImageIcon className="absolute inset-0 w-full h-full text-champagne-gold/40 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" aria-hidden="true" />
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  loading="lazy"
+                  aria-hidden="true"
+                />
+                {/* Luminous specular sheen overlay on hover. */}
+                <div className="absolute inset-0 bg-gradient-to-t from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-royal-burgundy/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center">
+                  <span className="text-warm-ivory font-[Plus Jakarta Sans] font-semibold text-sm mb-1 tracking-wide uppercase">
+                    {photo.category}
+                  </span>
+                  <span className="text-warm-ivory font-[Cormorant Garamond] text-lg italic">
+                    {photo.alt}
+                  </span>
+                </div>
               </button>
             ))}
           </div>
-        </div>
-
-        <div
-          ref={containerRef}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          role="list"
-          aria-label="Venue photos"
-        >
-          {filtered.map((photo, i) => (
-            <button
-              key={i}
-              onClick={() => openLightbox(PHOTO_CATEGORIES.indexOf(photo))}
-              onPointerMove={handlePointerMove}
-              onPointerLeave={handlePointerLeave}
-              className="relative group rounded-2xl overflow-hidden border border-champagne-gold/20 bg-white/60 shadow-lg hover:shadow-xl transition-all duration-300 focus-visible:ring-3 focus-visible:ring-champagne-gold focus-visible:ring-offset-2 focus-visible:ring-offset-royal-burgundy aspect-[4/3]"
-              aria-label={`Open ${photo.alt} in lightbox`}
-              type="button"
-            >
-              <ImageIcon className="absolute inset-0 w-full h-full text-champagne-gold/40 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" aria-hidden="true" />
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                loading="lazy"
-                aria-hidden="true"
-              />
-              <div className="absolute inset-0 bg-royal-burgundy/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center">
-                <span className="text-warm-ivory font-[Plus Jakarta Sans] font-semibold text-sm mb-1 tracking-wide uppercase">
-                  {photo.category}
-                </span>
-                <span className="text-warm-ivory font-[Cormorant Garamond] text-lg italic">
-                  {photo.alt}
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
+        </ScrollReveal>
       </div>
 
       {/* Accessible Lightbox modal */}

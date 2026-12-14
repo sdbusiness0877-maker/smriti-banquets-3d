@@ -54,11 +54,21 @@ export class BanquetScene3D {
   private keyLight!: THREE.DirectionalLight;
   private readonly pointLights: THREE.PointLight[] = [];
 
+  // Sweeping warm gold spotlight that tracks ahead of the camera along the
+  // S-curve as scrollProgress advances, making frames & arches gleam.
+  private sweepLight!: THREE.PointLight;
+
+  // One soft radial golden glow sprite behind each venue photo frame.
+  private readonly glowSprites: THREE.Sprite[] = [];
+
   private readonly pointer = new THREE.Vector2(0, 0);
   private scrollProgress = 0;
   private rafId = 0;
   private running = false;
   private disposed = false;
+
+  // Elapsed seconds for gentle glow intensity / frame yaw animation.
+  private elapsedTime = 0;
 
   // Smooth camera lerp state.
   private readonly currentCameraPosition = new THREE.Vector3();
@@ -100,6 +110,7 @@ export class BanquetScene3D {
     this.buildLights();
     this.loadPhotoTextures();
     this.buildFrames();
+    this.buildGlowSprites();
     this.buildArchRibs();
     this.bokeh = this.buildBokeh();
     this.scene.add(this.bokeh);
@@ -167,11 +178,26 @@ export class BanquetScene3D {
           object.geometry.dispose();
           this.disposeMaterial(object.material);
         }
+        if (object instanceof THREE.Sprite) {
+          this.disposeMaterial(object.material);
+        }
       });
       this.scene.remove(group);
     });
     this.frameGroups.length = 0;
     this.photoMeshes.length = 0;
+
+    // Dispose glow sprite materials.
+    this.glowSprites.forEach((sprite) => {
+      this.disposeMaterial(sprite.material);
+      this.scene.remove(sprite);
+    });
+    this.glowSprites.length = 0;
+
+    // Remove sweep light.
+    if (this.sweepLight) {
+      this.scene.remove(this.sweepLight);
+    }
 
     this.scene.remove(this.bokeh);
     this.bokeh.geometry.dispose();
@@ -212,6 +238,13 @@ export class BanquetScene3D {
       this.pointLights.push(light);
     }
 
+    // Sweeping warm gold spotlight — positioned ahead of the camera along the
+    // S-curve, driven by scrollProgress in updateCamera().
+    this.sweepLight = new THREE.PointLight(0xffd699, 4.5, 60);
+    this.sweepLight.position.set(0, CAMERA_HEIGHT + 6, 0);
+    this.sweepLight.castShadow = false;
+    this.scene.add(this.sweepLight);
+
     // Ambient fill so the corridor is never empty/dark even between lights.
     const ambient = new THREE.AmbientLight(0xffe4b5, 0.35);
     this.scene.add(ambient);
@@ -244,25 +277,28 @@ export class BanquetScene3D {
     const urls = venuePhotoUrls();
 
     for (let i = 0; i < urls.length; i++) {
-      const t = 0.05 + (i / urls.length) * 0.86;
+      const t = 0.04 + (i / urls.length) * 0.86;
       const base = this.curve.getPoint(t);
       const tangent = this.curve.getTangent(t).clone().normalize();
 
       // Corridor normal in the XZ plane — frames sit left / right of the path.
       const normal = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
       const side = i % 2 === 0 ? -1 : 1;
-      const position = base.clone().add(normal.multiplyScalar(side * 7.2));
-      position.y += CAMERA_HEIGHT * 0.75;
+      const position = base.clone().add(normal.multiplyScalar(side * 6.2));
 
       const group = new THREE.Group();
       group.position.copy(position);
 
       // Orient each frame's +Z photo face cleanly toward the approaching camera.
+      // Look at a point just behind the current t (closer to the camera) with a
+      // slight inward offset toward the center corridor so the photo face
+      // glides clearly past the viewer.
       const approachPoint = this.curve.getPoint(Math.max(t - 0.14, 0));
+      const inward = normal.clone().multiplyScalar(side * -1.5);
       group.lookAt(
-        approachPoint.x,
+        approachPoint.x + inward.x,
         approachPoint.y + CAMERA_HEIGHT * 0.85,
-        approachPoint.z + 8
+        approachPoint.z + inward.z + 8
       );
 
       // Outer gold frame (layered, bevelled profile).
@@ -327,6 +363,41 @@ export class BanquetScene3D {
     return new THREE.Mesh(geometry, material);
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Private: glow sprites behind each photo frame                      */
+  /* ------------------------------------------------------------------ */
+
+  /** Build one soft radial golden glow sprite behind each frame group. */
+  private buildGlowSprites(): void {
+    const spriteTexture = new THREE.CanvasTexture(createGlowSprite());
+    spriteTexture.colorSpace = THREE.SRGBColorSpace;
+
+    const material = new THREE.SpriteMaterial({
+      map: spriteTexture,
+      color: 0xffd699,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      opacity: 0.18,
+    });
+
+    this.frameGroups.forEach((group, index) => {
+      const sprite = new THREE.Sprite(material);
+      // Sit behind the photo plane, centered in the frame opening.
+      sprite.position.set(0, 0, -FRAME_DEPTH + 0.05);
+      sprite.scale.set(FRAME_OUTER_W * 1.05, FRAME_OUTER_H * 1.05, 1);
+      // Each sprite uses its own material instance so intensity can vary.
+      sprite.material = material.clone();
+      sprite.material.opacity = 0.18;
+
+      // Mark which frame index this belongs to for proximity-based animation.
+      sprite.userData = { frameIndex: index, baseOpacity: 0.18 };
+
+      group.add(sprite);
+      this.glowSprites.push(sprite);
+    });
+  }
+
   private loadPhotoTextures(): void {
     const loader = new THREE.TextureLoader();
     venuePhotoUrls().forEach((src, index) => {
@@ -380,6 +451,24 @@ export class BanquetScene3D {
 
       this.scene.add(arch);
     }
+
+    // One royal arch right behind the Hero (z = -10) so it is visible
+    // immediately at t=0, framing the first two photo frames.
+    const heroBase = this.curve.getPoint(0.08);
+    const heroTangent = this.curve.getTangent(0.08).clone().normalize();
+    const heroArch = new THREE.Mesh(
+      new THREE.TorusGeometry(10.5, 0.16, 10, 48, Math.PI),
+      ribMaterial
+    );
+    heroArch.position.copy(heroBase);
+    heroArch.position.z = -10;
+    heroArch.position.y -= 1;
+    heroArch.lookAt(
+      heroBase.x + heroTangent.x,
+      heroBase.y - 1,
+      heroBase.z + heroTangent.z
+    );
+    this.scene.add(heroArch);
   }
 
   private buildBokeh(): THREE.Points {
@@ -431,9 +520,13 @@ export class BanquetScene3D {
   private start(): void {
     if (this.running || this.disposed) return;
     this.running = true;
+    let lastTime = performance.now();
     const loop = () => {
       if (this.disposed) return;
       this.rafId = requestAnimationFrame(loop);
+      const now = performance.now();
+      this.elapsedTime += (now - lastTime) / 1000;
+      lastTime = now;
       this.updateCamera();
       this.renderer.render(this.scene, this.camera);
     };
@@ -501,6 +594,40 @@ export class BanquetScene3D {
 
     this.bokeh.position.set(this.pointer.x * 2, this.pointer.y * 1.5, 0);
     this.bokeh.rotation.y = this.pointer.x * 0.05;
+
+    // --- Sweeping warm gold spotlight ahead of the camera along the S-curve ---
+    const sweepT = Math.min(this.scrollProgress + 0.12, 1);
+    const sweepPoint = this.curve.getPoint(sweepT);
+    const sweepTangent = this.curve.getTangent(sweepT).clone().normalize();
+    const sweepSide = new THREE.Vector3(-sweepTangent.z, 0, sweepTangent.x);
+    this.sweepLight.position.set(
+      sweepPoint.x + sweepSide.x * 4 + this.pointer.x * 1.5,
+      sweepPoint.y + CAMERA_HEIGHT + 6 + this.pointer.y * 1.2,
+      sweepPoint.z + sweepTangent.z * -4
+    );
+
+    // --- Glow sprites: intensity + gentle frame yaw react to scroll proximity
+    // --- and elapsedTime. Each frame glows brightest when the camera is near.
+    const camPos = this.camera.position;
+    const glowTime = this.elapsedTime;
+    this.glowSprites.forEach((sprite) => {
+      const group = sprite.parent as THREE.Group | null;
+      if (!group) return;
+      const framePos = new THREE.Vector3();
+      group.getWorldPosition(framePos);
+      const distance = camPos.distanceTo(framePos);
+      // Closer frames glow stronger; gentle sine pulse over elapsedTime.
+      const proximity = Math.max(0, 1 - distance / 30);
+      const pulse = 0.5 + 0.5 * Math.sin(glowTime * 2 + sprite.userData.frameIndex);
+      const base = (sprite.userData as { baseOpacity: number }).baseOpacity;
+      const targetOpacity = base + proximity * 0.35 + pulse * 0.08;
+      const mat = sprite.material as THREE.SpriteMaterial;
+      mat.opacity = THREE.MathUtils.clamp(targetOpacity, 0.05, 0.6);
+      // Gentle frame yaw that reacts to scroll proximity + elapsedTime.
+      const yaw = proximity * 0.06 + Math.sin(glowTime * 1.5 + sprite.userData.frameIndex) * 0.02;
+      group.rotation.y = yaw;
+      group.rotation.z = Math.sin(glowTime * 1 + sprite.userData.frameIndex) * 0.015;
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -531,5 +658,21 @@ function createBokehSprite(): HTMLCanvasElement {
   grad.addColorStop(1, 'rgba(245, 158, 11, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 64, 64);
+  return canvas;
+}
+
+/** Soft radial golden glow sprite canvas (used behind each photo frame). */
+function createGlowSprite(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255, 221, 153, 0.85)');
+  grad.addColorStop(0.25, 'rgba(212, 175, 55, 0.45)');
+  grad.addColorStop(0.6, 'rgba(212, 175, 55, 0.12)');
+  grad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 128, 128);
   return canvas;
 }

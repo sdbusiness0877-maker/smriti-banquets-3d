@@ -35,3 +35,232 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   Glassy luxury surface utilities — GPU composited, crisp specular borders
+   with animated gold light-sweep. Safe under prefers-reduced-motion.
+   ========================================================================== */
+
+/* Royal burgundy glass — for dark section cards (SpacesShowcase). */
+.glass-royal {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(36, 6, 16, 0.55),
+    rgba(36, 6, 16, 0.35)
+  );
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Champagne gold card — luminous gold specular borders. */
+.glass-gold-card {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(250, 245, 236, 0.72),
+    rgba(250, 245, 236, 0.45)
+  );
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  box-shadow: 0 8px 32px 0 rgba(212, 175, 55, 0.18);
+}
+
+/* Warm ivory glass — for DirectionsMapSection, keeps >= 4.5:1 text contrast. */
+.glass-ivory-card {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(250, 245, 236, 0.85),
+    rgba(250, 245, 236, 0.6)
+  );
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Crisp specular highlight top edge (gold bevel). */
+.glass-royal::before,
+.glass-gold-card::before,
+.glass-ivory-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+  mask-image: linear-gradient(#000 60%, transparent 100%);
+  -webkit-mask-image: linear-gradient(#000 60%, transparent 100%);
+}
+
+/* Animated gold light-sweep across glass surfaces on hover. */
+.glass-royal::after,
+.glass-gold-card::after,
+.glass-ivory-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  transform: skewX(-20deg);
+  opacity: 0;
+  transition: opacity 0.45s ease, left 0.6s ease;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.group-hover .glass-royal::after,
+.group:hover .glass-royal::after,
+.glass-royal:hover::after,
+.glass-gold-card:hover::after,
+.glass-ivory-card:hover::after {
+  opacity: 0.5;
+  left: 120%;
+}
+
+/* Subtle ambient gold pulse behind glass cards. */
+.glass-royal::before,
+.glass-gold-card::before,
+.glass-ivory-card::before {
+  animation: ambientPulse 6s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Scroll entrance classes — translate3d + opacity + scale, staggered via --delay.
+   GPU-composited (transform/opacity only). Disabled under reduced motion.
+   ========================================================================== */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(0.97);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal-base[data-direction='up'] {
+  transform: translate3d(0, 30px, 0) scale(0.97);
+}
+.reveal-base[data-direction='left'] {
+  transform: translate3d(-30px, 0, 0) scale(0.97);
+}
+.reveal-base[data-direction='right'] {
+  transform: translate3d(30px, 0, 0) scale(0.97);
+}
+.reveal-base[data-direction='scale'] {
+  transform: translate3d(0, 0, 0) scale(0.9);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.reveal-base[data-delay] {
+  transition-delay: var(--delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-base,
+  .reveal-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .glass-royal::after,
+  .glass-gold-card::after,
+  .glass-ivory-card::after {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Gold light-sweep & ambient pulse keyframes.
+   ========================================================================== */
+@keyframes goldLightSweep {
+  0% {
+    left: -120%;
+    opacity: 0;
+  }
+  40% {
+    left: 120%;
+    opacity: 0.55;
+  }
+  100% {
+    left: 120%;
+    opacity: 0;
+  }
+}
+
+@keyframes ambientPulse {
+  0%, 100% {
+    border-color: rgba(212, 175, 55, 0.35);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+  }
+  50% {
+    border-color: rgba(212, 175, 55, 0.6);
+    box-shadow: 0 10px 40px 0 rgba(212, 175, 55, 0.15);
+  }
+}
+
+/* Scroll progress HUD — luminous champagne-gold top line + floating chapter pill. */
+.scroll-progress-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: linear-gradient(90deg, #d4af37, #f59e0b, #d4af37);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.55);
+  z-index: 60;
+  transition: width 0.15s linear;
+}
+
+.chapter-pill {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(250, 245, 236, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #240610;
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  box-shadow: 0 6px 20px 0 rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.chapter-pill.visible {
+  opacity: 1;
+  transform: translateX(-50%) translate3d(0, -6px, 0);
+}
+
+.chapter-pill .chapter-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d4af37;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+}

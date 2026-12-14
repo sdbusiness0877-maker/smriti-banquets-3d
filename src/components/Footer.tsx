@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { SmritiLogo } from './SmritiLogo';
 import { venueData } from '../data/venueData';
+import { ScrollReveal } from './ScrollReveal';
 
 interface FooterProps {
   className?: string;
@@ -46,136 +47,138 @@ export function Footer({ className }: FooterProps) {
           ${className || ''}
         `}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
-            {/* Brand column */}
-            <div className="md:col-span-4 lg:col-span-5">
-              <SmritiLogo variant="dark" size="lg" className="mb-6" />
-              <p className="font-[Plus Jakarta Sans] text-warm-ivory/70 text-sm leading-relaxed mb-6 max-w-xs">
-                {venueData.description}
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <a
-                  href={venueData.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full border border-warm-ivory/30 flex items-center justify-center text-warm-ivory/80 hover:text-warm-ivory hover:border-warm-ivory transition-colors focus-visible:ring-2 focus-visible:ring-champagne-gold"
-                  aria-label="Instagram"
-                >
-                  <Instagram className="w-5 h-5" aria-hidden="true" />
-                </a>
-                <a
-                  href={venueData.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={openWhatsApp}
-                  className="w-10 h-10 rounded-full border border-warm-ivory/30 flex items-center justify-center text-warm-ivory/80 hover:text-warm-ivory hover:border-warm-ivory transition-colors focus-visible:ring-2 focus-visible:ring-champagne-gold"
-                  aria-label="WhatsApp"
-                >
-                  <MessageCircle className="w-5 h-5" aria-hidden="true" />
-                </a>
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueData.address)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full border border-warm-ivory/30 flex items-center justify-center text-warm-ivory/80 hover:text-warm-ivory hover:border-warm-ivory transition-colors focus-visible:ring-2 focus-visible:ring-champagne-gold"
-                  aria-label="Open in Google Maps"
-                >
-                  <MapPin className="w-5 h-5" aria-hidden="true" />
-                </a>
+        <ScrollReveal direction="up" delay={100} threshold={0.12}>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
+              {/* Brand column */}
+              <div className="md:col-span-4 lg:col-span-5">
+                <SmritiLogo variant="dark" size="lg" className="mb-6" />
+                <p className="font-[Plus Jakarta Sans] text-warm-ivory/70 text-sm leading-relaxed mb-6 max-w-xs">
+                  {venueData.description}
+                </p>
+                <div className="flex flex-wrap gap-4">
+                  <a
+                    href={venueData.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 rounded-full border border-warm-ivory/30 flex items-center justify-center text-warm-ivory/80 hover:text-warm-ivory hover:border-warm-ivory transition-colors focus-visible:ring-2 focus-visible:ring-champagne-gold"
+                    aria-label="Instagram"
+                  >
+                    <Instagram className="w-5 h-5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={venueData.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={openWhatsApp}
+                    className="w-10 h-10 rounded-full border border-warm-ivory/30 flex items-center justify-center text-warm-ivory/80 hover:text-warm-ivory hover:border-warm-ivory transition-colors focus-visible:ring-2 focus-visible:ring-champagne-gold"
+                    aria-label="WhatsApp"
+                  >
+                    <MessageCircle className="w-5 h-5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venueData.address)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 rounded-full border border-warm-ivory/30 flex items-center justify-center text-warm-ivory/80 hover:text-warm-ivory hover:border-warm-ivory transition-colors focus-visible:ring-2 focus-visible:ring-champagne-gold"
+                    aria-label="Open in Google Maps"
+                  >
+                    <MapPin className="w-5 h-5" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              {/* VISIT column */}
+              <div className="md:col-span-2 lg:col-span-2">
+                <h4 className="text-champagne-gold font-[Plus Jakarta Sans] text-xs uppercase tracking-widest font-semibold mb-5">
+                  Visit
+                </h4>
+                <address className="font-style-normal space-y-3">
+                  <p className="font-[Plus Jakarta Sans] text-warm-ivory text-sm leading-relaxed">
+                    {venueData.address.split(',').slice(0, 3).join(', ')}
+                  </p>
+                  <p className="font-[Plus Jakarta Sans] text-warm-ivory text-sm leading-relaxed">
+                    {venueData.address.split(',').slice(3).join(', ')}
+                  </p>
+                  <p className="font-[Plus Jakarta Sans] text-warm-ivory text-sm">
+                    {venueData.hours}
+                  </p>
+                </address>
+              </div>
+
+              {/* TALK TO US column */}
+              <div className="md:col-span-3 lg:col-span-3">
+                <h4 className="text-champagne-gold font-[Plus Jakarta Sans] text-xs uppercase tracking-widest font-semibold mb-5">
+                  Talk to us
+                </h4>
+                <ul className="space-y-3">
+                  <li>
+                    <a
+                      href={venueData.phoneLinks[0]}
+                      className="flex items-center gap-3 font-[Plus Jakarta Sans] text-warm-ivory text-sm hover:text-champagne-gold transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-champagne-gold rounded-lg px-3 py-2"
+                    >
+                      <PhoneIcon className="w-4 h-4" aria-hidden="true" />
+                      <span>Call +91 97487 78838</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={venueData.phoneLinks[1]}
+                      className="flex items-center gap-3 font-[Plus Jakarta Sans] text-warm-ivory text-sm hover:text-champagne-gold transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-champagne-gold rounded-lg px-3 py-2"
+                    >
+                      <PhoneIcon className="w-4 h-4" aria-hidden="true" />
+                      <span>Call +91 98301 24838</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={venueData.emailLink}
+                      className="flex items-center gap-3 font-[Plus Jakarta Sans] text-warm-ivory text-sm hover:text-champagne-gold transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-champagne-gold rounded-lg px-3 py-2"
+                    >
+                      <Send className="w-4 h-4" aria-hidden="true" />
+                      <span>{venueData.email}</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              {/* EXPLORE column */}
+              <div className="md:col-span-3 lg:col-span-2">
+                <h4 className="text-champagne-gold font-[Plus Jakarta Sans] text-xs uppercase tracking-widest font-semibold mb-5">
+                  Explore
+                </h4>
+                <ul className="grid grid-cols-2 gap-2">
+                  {exploreGroups.flat().map((tag, i) => (
+                    <li key={i}>
+                      <a
+                        href="#"
+                        className="glass-royal rounded-lg border border-white/10 px-3 py-2.5 text-[11px] md:text-xs font-[Plus Jakarta Sans] text-warm-ivory/80 hover:bg-white/10 hover:text-warm-ivory transition-colors min-h-[40px] focus-visible:ring-2 focus-visible:ring-champagne-gold"
+                      >
+                        {tag}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
-            {/* VISIT column */}
-            <div className="md:col-span-2 lg:col-span-2">
-              <h4 className="text-champagne-gold font-[Plus Jakarta Sans] text-xs uppercase tracking-widest font-semibold mb-5">
-                Visit
-              </h4>
-              <address className="font-style-normal space-y-3">
-                <p className="font-[Plus Jakarta Sans] text-warm-ivory text-sm leading-relaxed">
-                  {venueData.address.split(',').slice(0, 3).join(', ')}
-                </p>
-                <p className="font-[Plus Jakarta Sans] text-warm-ivory text-sm leading-relaxed">
-                  {venueData.address.split(',').slice(3).join(', ')}
-                </p>
-                <p className="font-[Plus Jakarta Sans] text-warm-ivory text-sm">
-                  {venueData.hours}
-                </p>
-              </address>
-            </div>
-
-            {/* TALK TO US column */}
-            <div className="md:col-span-3 lg:col-span-3">
-              <h4 className="text-champagne-gold font-[Plus Jakarta Sans] text-xs uppercase tracking-widest font-semibold mb-5">
-                Talk to us
-              </h4>
-              <ul className="space-y-3">
-                <li>
-                  <a
-                    href={venueData.phoneLinks[0]}
-                    className="flex items-center gap-3 font-[Plus Jakarta Sans] text-warm-ivory text-sm hover:text-champagne-gold transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-champagne-gold rounded-lg px-3 py-2"
-                  >
-                    <PhoneIcon className="w-4 h-4" aria-hidden="true" />
-                    <span>Call +91 97487 78838</span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={venueData.phoneLinks[1]}
-                    className="flex items-center gap-3 font-[Plus Jakarta Sans] text-warm-ivory text-sm hover:text-champagne-gold transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-champagne-gold rounded-lg px-3 py-2"
-                  >
-                    <PhoneIcon className="w-4 h-4" aria-hidden="true" />
-                    <span>Call +91 98301 24838</span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={venueData.emailLink}
-                    className="flex items-center gap-3 font-[Plus Jakarta Sans] text-warm-ivory text-sm hover:text-champagne-gold transition-colors min-h-[44px] focus-visible:ring-2 focus-visible:ring-champagne-gold rounded-lg px-3 py-2"
-                  >
-                    <Send className="w-4 h-4" aria-hidden="true" />
-                    <span>{venueData.email}</span>
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            {/* EXPLORE column */}
-            <div className="md:col-span-3 lg:col-span-2">
-              <h4 className="text-champagne-gold font-[Plus Jakarta Sans] text-xs uppercase tracking-widest font-semibold mb-5">
-                Explore
-              </h4>
-              <ul className="grid grid-cols-2 gap-2">
-                {exploreGroups.flat().map((tag, i) => (
-                  <li key={i}>
-                    <a
-                      href="#"
-                      className="block rounded-lg border border-white/10 bg-[#240610]/40 px-3 py-2.5 text-[11px] md:text-xs font-[Plus Jakarta Sans] text-warm-ivory/80 hover:bg-white/10 hover:text-warm-ivory transition-colors min-h-[40px] focus-visible:ring-2 focus-visible:ring-champagne-gold"
-                    >
-                      {tag}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+            <div className="border-t border-white/10 pt-10 flex flex-col md:flex-row justify-between items-center gap-4">
+              <p className="text-[10px] md:text-xs text-warm-ivory/40 font-[Plus Jakarta Sans] leading-relaxed">
+                Smriti Banquets · 7th Floor, Ecosuite Business Tower, Plot II
+                D/22, Action Area IID, New Town, Kolkata, West Bengal 700156 ·
+                Open 24 hours, every day.
+              </p>
+              <p className="text-[10px] md:text-xs text-warm-ivory/40 font-[Plus Jakarta Sans]">
+                Concept Demo Preview · Crafted by{' '}
+                <span className="font-semibold text-champagne-gold">
+                  SD WEB CREATION
+                </span>
+                · Contact links connect directly to Smriti Banquets; no form data
+                is stored or processed on this static demo.
+              </p>
             </div>
           </div>
-
-          <div className="border-t border-white/10 pt-10 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-[10px] md:text-xs text-warm-ivory/40 font-[Plus Jakarta Sans] leading-relaxed">
-              Smriti Banquets · 7th Floor, Ecosuite Business Tower, Plot II
-              D/22, Action Area IID, New Town, Kolkata, West Bengal 700156 ·
-              Open 24 hours, every day.
-            </p>
-            <p className="text-[10px] md:text-xs text-warm-ivory/40 font-[Plus Jakarta Sans]">
-              Concept Demo Preview · Crafted by{' '}
-              <span className="font-semibold text-champagne-gold">
-                SD WEB CREATION
-              </span>
-              · Contact links connect directly to Smriti Banquets; no form data
-              is stored or processed on this static demo.
-            </p>
-          </div>
-        </div>
+        </ScrollReveal>
       </footer>
 
       {/* Fixed mobile bottom action bar (md:hidden) */}
